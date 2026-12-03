@@ -416,9 +416,6 @@ requestAnimationFrame(function(){
     +'</div>';
   deck.appendChild(wsec);secs.push(wsec);
   var wb=document.createElement("b");wb.innerHTML="<i></i>";bars.appendChild(wb);
-  document.addEventListener("click",function(e){
-    if(e.target.closest("#wback"))go(cur-1);
-  });
 
   // grid
   function buildGrid(){
@@ -537,6 +534,7 @@ requestAnimationFrame(function(){
   wsec.addEventListener("touchend",function(e){e.stopPropagation();});
   wsec.addEventListener("click",function(e){
     e.stopPropagation();
+    if(e.target.closest("#wback")){go(cur-1);return;}
     var kbtn=e.target.closest("#wkbd button");
     if(kbtn)handleKey(kbtn.dataset.key);
   });
