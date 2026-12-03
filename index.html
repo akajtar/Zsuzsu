@@ -21,9 +21,10 @@ body{color:#fff;font-family:"Circular","Helvetica Neue",Helvetica,Arial,sans-ser
   padding:calc(64px + env(safe-area-inset-top,0px)) 32px calc(56px + env(safe-area-inset-bottom,0px));
   pointer-events:none;
   transform:translateY(100vh);
-  transition:transform .5s cubic-bezier(.4,0,.2,1);
+  visibility:hidden;
+  transition:transform .5s cubic-bezier(.4,0,.2,1), visibility 0s linear .5s;
 }
-.s.active{pointer-events:all;transform:translateY(0)}
+.s.active{pointer-events:all;transform:translateY(0);visibility:visible;transition:transform .5s cubic-bezier(.4,0,.2,1), visibility 0s linear 0s}
 .s.above{transform:translateY(-100vh)}
 
 /* animated gradient bg */
