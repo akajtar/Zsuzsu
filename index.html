@@ -499,6 +499,20 @@ activate();
     });
   }
 
+  async function isValidWord(word) {
+    // first check local list (instant)
+    if (VALID.indexOf(word) >= 0) return true;
+    // then check dexonline API
+    try {
+      var resp = await fetch("https://dexonline.ro/definitie/" + encodeURIComponent(word.toLowerCase()) + "/json");
+      if (!resp.ok) return false;
+      var data = await resp.json();
+      return data.definitions && data.definitions.length > 0;
+    } catch(e) {
+      return false;
+    }
+  }
+
   function handleKey(ch){
     if(gameOver)return;
     var msg=document.getElementById("wmsg");
@@ -507,26 +521,29 @@ activate();
       renderGuess(guesses.length,currentGuess,null);
     } else if(ch==="↵"){
       if(currentGuess.length<5){if(msg)msg.textContent="5 betűs szót írj! 😸";return;}
-      if(VALID.indexOf(currentGuess)<0){if(msg)msg.textContent="Nem ismert román szó! 🤔";return;}
-      var colors=colorize(currentGuess);
-      renderGuess(guesses.length,currentGuess,colors);
-      updateKbd(currentGuess,colors);
-      guesses.push(currentGuess);
-      if(currentGuess===secret){
-        if(msg)msg.textContent="Igen! 🎉 "+secret+" — Szép volt!";
-        gameOver=true;
-        confetti();
-        document.getElementById("wnew").style.background="#1DB954";
-        document.getElementById("wnew").style.color="#000";
-      } else if(guesses.length>=MAX){
-        if(msg)msg.textContent="A szó: "+secret+" 🐱";
-        gameOver=true;
-        document.getElementById("wnew").style.background="#1DB954";
-        document.getElementById("wnew").style.color="#000";
-      } else {
-        if(msg)msg.textContent="";
-      }
-      currentGuess="";
+      if(msg)msg.textContent="⏳ Ellenőrzés...";
+      isValidWord(currentGuess).then(function(valid){
+        if(!valid){if(msg)msg.textContent="Nem ismert román szó! 🤔";return;}
+        var colors=colorize(currentGuess);
+        renderGuess(guesses.length,currentGuess,colors);
+        updateKbd(currentGuess,colors);
+        guesses.push(currentGuess);
+        if(currentGuess===secret){
+          if(msg)msg.textContent="Igen! 🎉 "+secret+" — Szép volt!";
+          gameOver=true;
+          confetti();
+          document.getElementById("wnew").style.background="#1DB954";
+          document.getElementById("wnew").style.color="#000";
+        } else if(guesses.length>=MAX){
+          if(msg)msg.textContent="A szó: "+secret+" 🐱";
+          gameOver=true;
+          document.getElementById("wnew").style.background="#1DB954";
+          document.getElementById("wnew").style.color="#000";
+        } else {
+          if(msg)msg.textContent="";
+        }
+        currentGuess="";
+      });
     } else if(currentGuess.length<5){
       currentGuess+=ch;
       renderGuess(guesses.length,currentGuess,null);
