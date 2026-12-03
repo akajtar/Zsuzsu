@@ -443,10 +443,6 @@ activate();
         btn.textContent=ch;
         btn.dataset.key=ch;
         btn.style.cssText="min-width:"+(ch==="⌫"?"48":ch==="↵"?"64":"32")+"px;height:40px;border:0;border-radius:5px;background:rgba(255,255,255,.15);color:#fff;font-weight:700;font-size:"+(ch==="↵"?"11":"13")+"px;cursor:pointer;padding:0 4px;transition:background .2s";
-        btn.addEventListener("click",function(e){
-          e.stopPropagation();
-          handleKey(ch);
-        });
         r.appendChild(btn);
       });
       k.appendChild(r);
@@ -559,15 +555,24 @@ activate();
   });
 
   wsec.addEventListener("click",function(e){
-    if(!e.target.closest("#wnew"))return;
     e.stopPropagation();
-    secret=WORDS[Math.floor(Math.random()*WORDS.length)].toUpperCase();
-    guesses=[];currentGuess="";gameOver=false;
-    buildGrid();buildKbd();
-    var msg=document.getElementById("wmsg");
-    if(msg)msg.textContent="";
-    var btn=document.getElementById("wnew");
-    if(btn){btn.style.background="rgba(255,255,255,.15)";btn.style.color="#fff";}
+    // new game button
+    if(e.target.closest("#wnew")){
+      secret=WORDS[Math.floor(Math.random()*WORDS.length)].toUpperCase();
+      guesses=[];currentGuess="";gameOver=false;
+      buildGrid();buildKbd();
+      var msg=document.getElementById("wmsg");
+      if(msg)msg.textContent="";
+      var btn=document.getElementById("wnew");
+      if(btn){btn.style.background="rgba(255,255,255,.15)";btn.style.color="#fff";}
+      return;
+    }
+    // keyboard button
+    var kbtn=e.target.closest("#wkbd button");
+    if(kbtn){
+      handleKey(kbtn.dataset.key);
+      return;
+    }
   });
 
   buildGrid();
