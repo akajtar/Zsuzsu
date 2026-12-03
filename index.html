@@ -288,7 +288,6 @@ deck.addEventListener("touchend",function(e){
   if(Math.abs(dx)>40)go(cur+(dx<0?1:-1));
 });
 deck.addEventListener("click",function(e){
-  if(e.target.closest("#wordle-slide"))return;
   if(e.target.closest("a,button,iframe"))return;
   go(cur+(e.clientX/window.innerWidth>.5?1:-1));
 });
@@ -403,10 +402,7 @@ activate();
   wdot.addEventListener("click",function(){go(secs.length-1)});
   dots.appendChild(wdot);
 
-  // stop swipe inside wordle
-  wsec.addEventListener("touchstart",function(e){e.stopPropagation();},{passive:true});
-  wsec.addEventListener("touchend",function(e){e.stopPropagation();});
-  wsec.addEventListener("click",function(e){e.stopPropagation();});
+  // stop swipe inside wordle — single delegation handler for all interactions
 
   function buildGrid(){
     var g=document.getElementById("wgrid");
@@ -562,9 +558,11 @@ activate();
     else if(e.key.length===1)handleKey(e.key.toUpperCase());
   });
 
+  wsec.addEventListener("touchstart",function(e){e.stopPropagation();},{passive:true});
+  wsec.addEventListener("touchend",function(e){e.stopPropagation();});
+
   wsec.addEventListener("click",function(e){
     e.stopPropagation();
-    // new game button
     if(e.target.closest("#wnew")){
       secret=WORDS[Math.floor(Math.random()*WORDS.length)].toUpperCase();
       guesses=[];currentGuess="";gameOver=false;
@@ -575,12 +573,8 @@ activate();
       if(btn){btn.style.background="rgba(255,255,255,.15)";btn.style.color="#fff";}
       return;
     }
-    // keyboard button
     var kbtn=e.target.closest("#wkbd button");
-    if(kbtn){
-      handleKey(kbtn.dataset.key);
-      return;
-    }
+    if(kbtn) handleKey(kbtn.dataset.key);
   });
 
   buildGrid();
