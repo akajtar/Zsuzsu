@@ -365,7 +365,7 @@ activate();
     + '<div id="wgrid"></div>'
     + '<div id="wmsg" style="font-size:14px;min-height:22px;color:#1DB954;font-weight:700"></div>'
     + '<div id="wkbd"></div>'
-    + '<button id="wnew" style="display:none;margin-top:8px;padding:10px 24px;border:0;border-radius:50px;background:#1DB954;color:#000;font-weight:800;font-size:14px;cursor:pointer">Új szó 🔄</button>'
+    + '<button id="wnew" style="margin-top:4px;padding:10px 24px;border:0;border-radius:50px;background:rgba(255,255,255,.15);color:#fff;font-weight:800;font-size:14px;cursor:pointer">🔄 Új szó</button>'
     + '</div>';
 
   deck.appendChild(wsec);
@@ -405,9 +405,12 @@ activate();
     if(!k)return;
     k.innerHTML="";
     k.style.cssText="display:flex;flex-direction:column;gap:5px;align-items:center;margin-top:4px";
-    var rows=[["Q","W","E","R","T","Y","U","I","O","P"],
-              ["A","S","D","F","G","H","J","K","L"],
-              ["Î","Ă","Â","Ș","Ț","⌫","↵"]];
+    var rows=[
+      ["Q","W","E","R","T","Y","U","I","O","P"],
+      ["A","S","D","F","G","H","J","K","L","Ă"],
+      ["Î","Â","Z","X","C","V","B","N","M","Ș","Ț"],
+      ["⌫","↵"]
+    ];
     rows.forEach(function(row){
       var r=document.createElement("div");
       r.style.cssText="display:flex;gap:4px";
@@ -415,7 +418,7 @@ activate();
         var btn=document.createElement("button");
         btn.textContent=ch;
         btn.dataset.key=ch;
-        btn.style.cssText="min-width:"+(ch==="⌫"||ch==="↵"?"44":"32")+"px;height:40px;border:0;border-radius:5px;background:rgba(255,255,255,.15);color:#fff;font-weight:700;font-size:13px;cursor:pointer;padding:0 4px;transition:background .2s";
+        btn.style.cssText="min-width:"+(ch==="⌫"?"48":ch==="↵"?"64":"32")+"px;height:40px;border:0;border-radius:5px;background:rgba(255,255,255,.15);color:#fff;font-weight:700;font-size:"+(ch==="↵"?"11":"13")+"px;cursor:pointer;padding:0 4px;transition:background .2s";
         btn.addEventListener("click",function(e){
           e.stopPropagation();
           handleKey(ch);
@@ -488,11 +491,13 @@ activate();
         if(msg)msg.textContent="Igen! 🎉 "+secret+" — Szép volt!";
         gameOver=true;
         confetti();
-        document.getElementById("wnew").style.display="inline-block";
+        document.getElementById("wnew").style.background="#1DB954";
+        document.getElementById("wnew").style.color="#000";
       } else if(guesses.length>=MAX){
         if(msg)msg.textContent="A szó: "+secret+" 🐱";
         gameOver=true;
-        document.getElementById("wnew").style.display="inline-block";
+        document.getElementById("wnew").style.background="#1DB954";
+        document.getElementById("wnew").style.color="#000";
       } else {
         if(msg)msg.textContent="";
       }
@@ -517,7 +522,8 @@ activate();
     guesses=[];currentGuess="";gameOver=false;
     buildGrid();buildKbd();
     document.getElementById("wmsg").textContent="";
-    document.getElementById("wnew").style.display="none";
+    document.getElementById("wnew").style.background="rgba(255,255,255,.15)";
+    document.getElementById("wnew").style.color="#fff";
   });
 
   buildGrid();
