@@ -109,10 +109,11 @@ h2{font-size:clamp(32px,9vw,58px);font-weight:900;letter-spacing:-.03em;line-hei
 
 /* ── Spotify mini player ── */
 #spframe{
-  position:fixed;bottom:calc(56px + env(safe-area-inset-bottom,0px));right:14px;
-  width:300px;height:152px;border-radius:16px;overflow:hidden;
+  position:fixed;top:calc(52px + env(safe-area-inset-top,0px));left:14px;
+  width:220px;height:80px;border-radius:12px;overflow:hidden;
   z-index:10;display:none;
-  box-shadow:0 8px 32px rgba(0,0,0,.7);
+  box-shadow:0 4px 20px rgba(0,0,0,.6);
+  opacity:.85;
 }
 
 /* ── confetti ── */
@@ -134,7 +135,7 @@ h2{font-size:clamp(32px,9vw,58px);font-weight:900;letter-spacing:-.03em;line-hei
 <body>
 <div id="bars"></div>
 <button id="mute" aria-label="Hang be/ki">🔊</button>
-<div id="spframe"><iframe id="spif" width="300" height="152" src="" frameborder="0" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" style="border-radius:16px"></iframe></div>
+<div id="spframe"><iframe id="spif" width="220" height="80" src="" frameborder="0" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" style="border-radius:12px"></iframe></div>
 <div id="deck"></div>
 <div id="dots"></div>
 <div id="conf"></div>
