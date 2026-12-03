@@ -331,6 +331,198 @@ mute.addEventListener("click",function(){
 
 // ── init ──
 activate();
+
+// ── WORDLE ──
+(function(){
+  var WORDS = ["MUNCĂ","CARTE","CASĂ","BUCUR","VERDE","MUZIC","IUBIR","ȘCOAL","PISIC","LAPTE","MASĂ","FLORI","MAMĂ","TATĂ","FRATE","SORĂ","PRIET","INIMĂ","VREME","NOAPT"];
+  // only 5-letter words
+  WORDS = WORDS.filter(function(w){return w.length===5});
+  // pick random word
+  var secret = WORDS[Math.floor(Math.random()*WORDS.length)].toUpperCase();
+  var MAX = 6;
+  var guesses = [];
+  var currentGuess = "";
+  var gameOver = false;
+
+  // build wordle slide
+  var wsec = document.createElement("section");
+  wsec.className = "s";
+  wsec.id = "wordle-slide";
+
+  var wbg = document.createElement("div");wbg.className="bg";
+  wbg.style.background="linear-gradient(135deg,#1a1a2e,#16213e,#0f3460)";
+  wsec.appendChild(wbg);
+
+  [1,2,3].forEach(function(n){
+    var o=document.createElement("div");o.className="orb orb"+n;
+    o.style.background=["#1DB954","#1ed760","#17a84a"][n-1];
+    wsec.appendChild(o);
+  });
+
+  wsec.innerHTML += '<div class="content" style="z-index:3;position:relative;flex-direction:column!important;text-align:center!important;gap:12px">'
+    + '<div class="kick" style="opacity:1">🇷🇴 Román Wordle</div>'
+    + '<h2 style="opacity:1;font-size:clamp(22px,5vw,32px)">Találd ki a román szót!</h2>'
+    + '<div id="wgrid"></div>'
+    + '<div id="wmsg" style="font-size:14px;min-height:22px;color:#1DB954;font-weight:700"></div>'
+    + '<div id="wkbd"></div>'
+    + '<button id="wnew" style="display:none;margin-top:8px;padding:10px 24px;border:0;border-radius:50px;background:#1DB954;color:#000;font-weight:800;font-size:14px;cursor:pointer">Új szó 🔄</button>'
+    + '</div>';
+
+  deck.appendChild(wsec);
+  secs.push(wsec);
+
+  // progress bar + dot
+  var wb=document.createElement("b");wb.innerHTML="<i></i>";bars.appendChild(wb);
+  var wdot=document.createElement("span");
+  wdot.addEventListener("click",function(){go(secs.length-1)});
+  dots.appendChild(wdot);
+
+  // stop swipe inside wordle
+  wsec.addEventListener("touchstart",function(e){e.stopPropagation();},{passive:true});
+  wsec.addEventListener("touchend",function(e){e.stopPropagation();});
+  wsec.addEventListener("click",function(e){e.stopPropagation();});
+
+  function buildGrid(){
+    var g=document.getElementById("wgrid");
+    if(!g)return;
+    g.innerHTML="";
+    g.style.cssText="display:grid;grid-template-rows:repeat(6,1fr);gap:5px;margin:0 auto";
+    for(var r=0;r<MAX;r++){
+      var row=document.createElement("div");
+      row.style.cssText="display:flex;gap:5px";
+      for(var c=0;c<5;c++){
+        var cell=document.createElement("div");
+        cell.id="wc-"+r+"-"+c;
+        cell.style.cssText="width:48px;height:48px;border:2px solid rgba(255,255,255,.2);border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:900;background:rgba(255,255,255,.05);transition:background .3s,border .3s";
+        row.appendChild(cell);
+      }
+      g.appendChild(row);
+    }
+  }
+
+  function buildKbd(){
+    var k=document.getElementById("wkbd");
+    if(!k)return;
+    k.innerHTML="";
+    k.style.cssText="display:flex;flex-direction:column;gap:5px;align-items:center;margin-top:4px";
+    var rows=[["Q","W","E","R","T","Y","U","I","O","P"],
+              ["A","S","D","F","G","H","J","K","L"],
+              ["Î","Ă","Â","Ș","Ț","⌫","↵"]];
+    rows.forEach(function(row){
+      var r=document.createElement("div");
+      r.style.cssText="display:flex;gap:4px";
+      row.forEach(function(ch){
+        var btn=document.createElement("button");
+        btn.textContent=ch;
+        btn.dataset.key=ch;
+        btn.style.cssText="min-width:"+(ch==="⌫"||ch==="↵"?"44":"32")+"px;height:40px;border:0;border-radius:5px;background:rgba(255,255,255,.15);color:#fff;font-weight:700;font-size:13px;cursor:pointer;padding:0 4px;transition:background .2s";
+        btn.addEventListener("click",function(e){
+          e.stopPropagation();
+          handleKey(ch);
+        });
+        r.appendChild(btn);
+      });
+      k.appendChild(r);
+    });
+  }
+
+  function colorize(guess){
+    var result=[];
+    var pool=secret.split("");
+    // first pass: exact
+    for(var i=0;i<5;i++){
+      if(guess[i]===secret[i]){result[i]="green";pool[i]=null;}
+      else result[i]=null;
+    }
+    // second pass: present
+    for(var i=0;i<5;i++){
+      if(result[i])continue;
+      var idx=pool.indexOf(guess[i]);
+      if(idx>=0){result[i]="yellow";pool[idx]=null;}
+      else result[i]="gray";
+    }
+    return result;
+  }
+
+  function renderGuess(row,guess,colors){
+    for(var c=0;c<5;c++){
+      var cell=document.getElementById("wc-"+row+"-"+c);
+      if(!cell)continue;
+      cell.textContent=guess[c]||"";
+      if(colors){
+        var bg=colors[c]==="green"?"#538d4e":colors[c]==="yellow"?"#b59f3b":"#3a3a3c";
+        cell.style.background=bg;
+        cell.style.border="2px solid "+bg;
+      }
+    }
+  }
+
+  function updateKbd(guess,colors){
+    var k=document.getElementById("wkbd");if(!k)return;
+    var btns=k.querySelectorAll("button");
+    btns.forEach(function(btn){
+      var ch=btn.dataset.key;
+      var idx=guess.indexOf(ch);
+      if(idx<0)return;
+      var c=colors[idx];
+      var cur=btn.style.background;
+      if(c==="green")btn.style.background="#538d4e";
+      else if(c==="yellow"&&cur!=="#538d4e")btn.style.background="#b59f3b";
+      else if(c==="gray"&&cur==="rgba(255, 255, 255, 0.15)")btn.style.background="#3a3a3c";
+    });
+  }
+
+  function handleKey(ch){
+    if(gameOver)return;
+    var msg=document.getElementById("wmsg");
+    if(ch==="⌫"){
+      currentGuess=currentGuess.slice(0,-1);
+      renderGuess(guesses.length,currentGuess,null);
+    } else if(ch==="↵"){
+      if(currentGuess.length<5){if(msg)msg.textContent="5 betűs szót írj! 😸";return;}
+      var colors=colorize(currentGuess);
+      renderGuess(guesses.length,currentGuess,colors);
+      updateKbd(currentGuess,colors);
+      guesses.push(currentGuess);
+      if(currentGuess===secret){
+        if(msg)msg.textContent="Igen! 🎉 "+secret+" — Szép volt!";
+        gameOver=true;
+        confetti();
+        document.getElementById("wnew").style.display="inline-block";
+      } else if(guesses.length>=MAX){
+        if(msg)msg.textContent="A szó: "+secret+" 🐱";
+        gameOver=true;
+        document.getElementById("wnew").style.display="inline-block";
+      } else {
+        if(msg)msg.textContent="";
+      }
+      currentGuess="";
+    } else if(currentGuess.length<5){
+      currentGuess+=ch;
+      renderGuess(guesses.length,currentGuess,null);
+      if(msg)msg.textContent="";
+    }
+  }
+
+  document.addEventListener("keydown",function(e){
+    if(cur!==secs.length-1)return;
+    if(e.key==="Backspace")handleKey("⌫");
+    else if(e.key==="Enter")handleKey("↵");
+    else if(e.key.length===1)handleKey(e.key.toUpperCase());
+  });
+
+  document.getElementById("wnew").addEventListener("click",function(e){
+    e.stopPropagation();
+    secret=WORDS[Math.floor(Math.random()*WORDS.length)].toUpperCase();
+    guesses=[];currentGuess="";gameOver=false;
+    buildGrid();buildKbd();
+    document.getElementById("wmsg").textContent="";
+    document.getElementById("wnew").style.display="none";
+  });
+
+  buildGrid();
+  buildKbd();
+})();
 </script>
 </body>
 </html>
