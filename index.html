@@ -324,10 +324,15 @@ document.addEventListener("click",function(e){
 });
 mute.addEventListener("click",function(){
   var spwrap=document.getElementById("spwrap");
-  if(!spwrap)return;
-  var hidden=spwrap.style.opacity==="0"||spwrap.style.display==="none";
-  spwrap.style.opacity=hidden?"1":"0";
-  mute.textContent=hidden?"🔊":"🔇";
+  var spif=document.getElementById("spif");
+  if(!spwrap||!spif)return;
+  if(mute.textContent==="🔊"){
+    spif.contentWindow.postMessage({command:"pause"},"*");
+    mute.textContent="🔇";
+  } else {
+    spif.contentWindow.postMessage({command:"play"},"*");
+    mute.textContent="🔊";
+  }
 });
 
 // ── init ──
