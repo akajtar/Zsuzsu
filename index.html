@@ -87,19 +87,7 @@ h2{font-size:clamp(32px,9vw,58px);font-weight:900;letter-spacing:-.03em;line-hei
 .btn:hover{transform:scale(1.05);box-shadow:0 12px 40px rgba(29,185,84,.6)}
 .active .btn{animation:fadeup .7s ease 1.1s forwards}
 
-/* ── DOTS nav ── */
-#dots{
-  position:fixed;bottom:calc(18px + env(safe-area-inset-bottom,0px));
-  left:50%;transform:translateX(-50%);
-  display:flex;gap:7px;z-index:10;
-}
-#dots span{
-  width:7px;height:7px;border-radius:50%;
-  background:rgba(255,255,255,.35);
-  transition:all .4s cubic-bezier(.4,0,.2,1);
-  cursor:pointer;
-}
-#dots span.d{background:#fff;width:22px;border-radius:4px}
+/* ── DOTS nav — removed ── */
 
 /* ── top progress bar ── */
 #bars{position:fixed;left:12px;right:12px;top:calc(10px + env(safe-area-inset-top,0px));display:flex;gap:3px;z-index:10}
@@ -133,7 +121,6 @@ h2{font-size:clamp(32px,9vw,58px);font-weight:900;letter-spacing:-.03em;line-hei
 <div id="bars"></div>
 <button id="mute" aria-label="Hang be/ki">🔊</button>
 <div id="deck"></div>
-<div id="dots"></div>
 <canvas id="conf" style="position:fixed;inset:0;pointer-events:none;z-index:9;width:100%;height:100%"></canvas>
 
 <script>
@@ -257,11 +244,6 @@ slides.forEach(function(x,i){
 
   // progress bar
   var b=document.createElement("b");b.innerHTML="<i></i>";bars.appendChild(b);
-
-  // dot
-  var dot=document.createElement("span");
-  dot.addEventListener("click",function(){go(i)});
-  dots.appendChild(dot);
 });
 
 // ── navigation ──
@@ -282,7 +264,6 @@ function activate(){
   });
   secs[cur].classList.add("active");
   [].forEach.call(bars.children,function(b,k){b.className=k<=cur?"d":""});
-  [].forEach.call(dots.children,function(d,k){d.className=k===cur?"d":""});
   if(slides[cur]&&slides[cur].end)confetti();
 }
 
@@ -426,6 +407,7 @@ requestAnimationFrame(function(){
     wsec.appendChild(o);
   });
   wsec.innerHTML+='<div class="content" style="z-index:3;position:relative;flex-direction:column!important;text-align:center!important;gap:10px">'
+    +'<button id="wback" style="position:absolute;top:-36px;left:0;background:rgba(255,255,255,.12);border:0;border-radius:50px;color:#fff;font-size:13px;font-weight:700;padding:6px 14px;cursor:pointer">← Vissza</button>'
     +'<div class="kick" style="opacity:1">🇷🇴 Román Wordle</div>'
     +'<h2 style="opacity:1;font-size:clamp(20px,5vw,30px)">Találd ki a román szót!</h2>'
     +'<div id="wgrid"></div>'
@@ -434,9 +416,9 @@ requestAnimationFrame(function(){
     +'</div>';
   deck.appendChild(wsec);secs.push(wsec);
   var wb=document.createElement("b");wb.innerHTML="<i></i>";bars.appendChild(wb);
-  var wdot=document.createElement("span");
-  wdot.addEventListener("click",function(){go(secs.length-1)});
-  dots.appendChild(wdot);
+  document.addEventListener("click",function(e){
+    if(e.target.closest("#wback"))go(cur-1);
+  });
 
   // grid
   function buildGrid(){
