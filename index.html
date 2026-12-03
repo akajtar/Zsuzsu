@@ -265,7 +265,7 @@ slides.forEach(function(x,i){
 // ── navigation ──
 var cur=0;
 function go(n){
-  n=Math.max(0,Math.min(slides.length-1,n));
+  n=Math.max(0,Math.min(secs.length-1,n));
   if(n===cur)return;
   secs[cur].classList.remove("active");
   cur=n;
@@ -275,7 +275,7 @@ function activate(){
   secs.forEach(function(s,k){s.classList.toggle("active",k===cur)});
   [].forEach.call(bars.children,function(b,k){b.className=k<=cur?"d":""});
   [].forEach.call(dots.children,function(d,k){d.className=k===cur?"d":""});
-  if(slides[cur].end)confetti();
+  if(slides[cur]&&slides[cur].end)confetti();
 }
 
 // touch / click swipe
