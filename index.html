@@ -362,12 +362,13 @@ activate();
   VALID = VALID.filter(function(w){return w.length===5});
   WORDS = WORDS.filter(function(w){return w.length===5});
   VALID = VALID.concat(WORDS.filter(function(w){return VALID.indexOf(w)<0}));
-  // pick random word
   var secret = WORDS[Math.floor(Math.random()*WORDS.length)].toUpperCase();
   var MAX = 6;
   var guesses = [];
   var currentGuess = "";
   var gameOver = false;
+  var pending = false;  // locked while async validation runs
+  var gameId = 0;       // increments on reset so stale .then() calls are ignored
 
   // build wordle slide
   var wsec = document.createElement("section");
@@ -511,7 +512,7 @@ activate();
   }
 
   function handleKey(ch){
-    if(gameOver)return;
+    if(gameOver||pending)return;
     var msg=document.getElementById("wmsg");
     if(ch==="⌫"){
       currentGuess=currentGuess.slice(0,-1);
@@ -519,22 +520,25 @@ activate();
     } else if(ch==="↵"){
       if(currentGuess.length<5){if(msg)msg.textContent="5 betűs szót írj! 😸";return;}
       if(msg)msg.textContent="⏳ Ellenőrzés...";
+      pending=true;
       var submittedGuess=currentGuess;
       var submittedRow=guesses.length;
+      var myGameId=gameId;
       isValidWord(submittedGuess).then(function(valid){
+        if(myGameId!==gameId){return;}  // reset happened, discard
+        pending=false;
         if(!valid){if(msg)msg.textContent="Nem ismert román szó! 🤔";return;}
         var colors=colorize(submittedGuess);
         renderGuess(submittedRow,submittedGuess,colors);
         updateKbd(submittedGuess,colors);
         guesses.push(submittedGuess);
         currentGuess="";
-        renderGuess(guesses.length,"",null);
         if(submittedGuess===secret){
           if(msg)msg.textContent="Igen! 🎉 "+secret+" — Szép volt!";
           gameOver=true;
-          confetti();
           document.getElementById("wnew").style.background="#1DB954";
           document.getElementById("wnew").style.color="#000";
+          confetti();
         } else if(guesses.length>=MAX){
           if(msg)msg.textContent="A szó: "+secret+" 🐱";
           gameOver=true;
@@ -564,8 +568,9 @@ activate();
   wsec.addEventListener("click",function(e){
     e.stopPropagation();
     if(e.target.closest("#wnew")){
+      gameId++;
       secret=WORDS[Math.floor(Math.random()*WORDS.length)].toUpperCase();
-      guesses=[];currentGuess="";gameOver=false;
+      guesses=[];currentGuess="";gameOver=false;pending=false;
       buildGrid();buildKbd();
       var msg=document.getElementById("wmsg");
       if(msg)msg.textContent="";
