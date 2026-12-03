@@ -558,14 +558,16 @@ activate();
     else if(e.key.length===1)handleKey(e.key.toUpperCase());
   });
 
-  document.getElementById("wnew").addEventListener("click",function(e){
+  wsec.addEventListener("click",function(e){
+    if(!e.target.closest("#wnew"))return;
     e.stopPropagation();
     secret=WORDS[Math.floor(Math.random()*WORDS.length)].toUpperCase();
     guesses=[];currentGuess="";gameOver=false;
     buildGrid();buildKbd();
-    document.getElementById("wmsg").textContent="";
-    document.getElementById("wnew").style.background="rgba(255,255,255,.15)";
-    document.getElementById("wnew").style.color="#fff";
+    var msg=document.getElementById("wmsg");
+    if(msg)msg.textContent="";
+    var btn=document.getElementById("wnew");
+    if(btn){btn.style.background="rgba(255,255,255,.15)";btn.style.color="#fff";}
   });
 
   buildGrid();
